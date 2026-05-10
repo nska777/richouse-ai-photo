@@ -16,8 +16,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+type PromptGroup = "generation" | "edit";
+
 type PromptCard = {
   id: string;
+  group: PromptGroup;
   title: string;
   subtitle: string;
   badge: string;
@@ -28,9 +31,20 @@ type PromptCard = {
 const CUSTOM_GPT_URL =
   "https://chatgpt.com/g/g-6a005c89ee88819183b9f35ab1184bf7-richhouse-ai-photo-studio";
 
+const QUICK_EDIT_HINTS = [
+  "Сделай интерьер дороже: больше мягкой подсветки, натурального камня и дизайнерского света.",
+  "Замени чёрный мрамор на светлый белый мрамор с серыми прожилками.",
+  "Сделай свет теплее и интерьер более вечерним, мебель не трогай.",
+  "Сделай стены бордовыми, мебель не меняй.",
+  "Сохрани мебель и композицию. Измени только цвет стен на бордовый. Не меняй форму мебели, фасады, ручки, ножки, цвет и материал мебельного модуля. Сохрани реалистичные тени, свет, перспективу и премиальный интерьерный стиль.",
+  "Сохрани мебель и композицию. Сделай освещение более тёплым, мягким и вечерним. Добавь ощущение премиального luxury-интерьера: скрытая LED-подсветка, мягкие тени, дорогая атмосфера. Мебель не меняй.",
+  "Сохрани мебельный модуль максимально точно. Сделай интерьер более дорогим и премиальным: натуральный камень, дерево, дизайнерский свет, мягкие шторы, тёплая подсветка, чистая композиция. Не добавляй текст и логотипы.",
+];
+
 const PROMPTS: PromptCard[] = [
   {
     id: "module-in-luxury-interior",
+    group: "generation",
     title: "Модуль в премиальном интерьере",
     subtitle:
       "Загрузите фото шкафа, кровати, тумбы или модуля — AI встроит его в дорогой интерьер.",
@@ -40,16 +54,8 @@ const PROMPTS: PromptCard[] = [
       "Используй загруженное фото мебельного модуля как главный объект. Сохрани его форму, цвет, материал, пропорции, фасады, ручки, ножки и все ключевые детали максимально точно. Создай вокруг него премиальный интерьер высокого уровня, вдохновлённый luxury Italian interior design, Minotti, Poliform, Molteni&C, B&B Italia, Flexform, Armani/Casa, Kelly Wearstler, Vincent Van Duysen, Jean-Louis Deniot и Patricia Urquiola. Не копируй конкретный интерьер один в один, используй только стиль и атмосферу: дорогие материалы, натуральный камень, дерево, мягкий свет, дизайнерскую композицию, спокойную премиальную палитру. Вставь модуль в интерьер реалистично: правильная перспектива, масштаб, тени, контакт с полом или стеной, отражения и освещение. Результат должен выглядеть как профессиональная фотореалистичная интерьерная съёмка для премиального мебельного бренда, в высоком качестве, без текста, без логотипов и без водяных знаков.",
   },
   {
-    id: "bedroom-luxury",
-    title: "Модуль в премиальной спальне",
-    subtitle: "Для кроватей, шкафов, тумб, комодов и спальных гарнитуров.",
-    badge: "Спальня",
-    icon: <Sparkles className="h-5 w-5" />,
-    prompt:
-      "Используй загруженный мебельный модуль как главный объект. Встрой его в премиальную спальню высокого уровня. Сохрани модуль максимально точно: форма, цвет, материал, пропорции, фасады, ручки, ножки и декоративные элементы не должны измениться. Интерьер должен быть вдохновлён luxury Italian interior design, Minotti, Poliform, Molteni&C, B&B Italia, Flexform, Armani/Casa, Kelly Wearstler и Vincent Van Duysen. Не копируй конкретный дизайн один в один. Создай дорогую атмосферу: мягкий свет, натуральный камень, дерево, текстиль, спокойная палитра, дизайнерские светильники, премиальная композиция. Модуль должен стоять реалистично: правильная перспектива, масштаб, тени, контакт с полом и стеной. Фотореализм, высокое качество, коммерческая интерьерная съёмка, без текста, логотипов и водяных знаков.",
-  },
-  {
     id: "living-room-luxury",
+    group: "generation",
     title: "Модуль в премиальной гостиной",
     subtitle: "Для ТВ-тумб, витрин, комодов, стеллажей, зеркал и декора.",
     badge: "Гостиная",
@@ -58,7 +64,62 @@ const PROMPTS: PromptCard[] = [
       "Используй загруженный мебельный модуль как главный объект. Встрой его в премиальную гостиную высокого уровня. Сохрани модуль максимально точно: форма, цвет, материал, пропорции, фасады, ручки, ножки и декоративные элементы не должны измениться. Интерьер должен быть вдохновлён luxury Italian interior design, Minotti, Poliform, Molteni&C, B&B Italia, Flexform, Armani/Casa, Kelly Wearstler, Vincent Van Duysen и Jean-Louis Deniot. Используй дорогие материалы, натуральный камень, дерево, мягкий свет, дизайнерскую мебель и спокойную премиальную палитру. Сделай реалистичные тени, правильный масштаб, перспективу, контакт с полом и естественное освещение. Результат должен выглядеть как профессиональная интерьерная фотосъёмка для сайта мебельного бренда, без текста, логотипов и водяных знаков.",
   },
   {
+    id: "bedroom-luxury",
+    group: "generation",
+    title: "Модуль в премиальной спальне",
+    subtitle: "Для кроватей, шкафов, тумб, комодов и спальных гарнитуров.",
+    badge: "Спальня",
+    icon: <Sparkles className="h-5 w-5" />,
+    prompt:
+      "Используй загруженный мебельный модуль как главный объект. Встрой его в премиальную спальню высокого уровня. Сохрани модуль максимально точно: форма, цвет, материал, пропорции, фасады, ручки, ножки и декоративные элементы не должны измениться. Интерьер должен быть вдохновлён luxury Italian interior design, Minotti, Poliform, Molteni&C, B&B Italia, Flexform, Armani/Casa, Kelly Wearstler и Vincent Van Duysen. Не копируй конкретный дизайн один в один. Создай дорогую атмосферу: мягкий свет, натуральный камень, дерево, текстиль, спокойная палитра, дизайнерские светильники, премиальная композиция. Модуль должен стоять реалистично: правильная перспектива, масштаб, тени, контакт с полом и стеной. Фотореализм, высокое качество, коммерческая интерьерная съёмка, без текста, логотипов и водяных знаков.",
+  },
+  {
+    id: "bright-premium-interior",
+    group: "generation",
+    title: "Светлый премиальный интерьер",
+    subtitle:
+      "Кремовая палитра, светлый камень, мягкий дневной свет и дорогая атмосфера.",
+    badge: "Светлый стиль",
+    icon: <Sparkles className="h-5 w-5" />,
+    prompt:
+      "Создай светлый премиальный интерьер для загруженного мебельного модуля. Сохрани модуль максимально точно: форму, цвет, материал, пропорции, фасады, ручки, ножки и декоративные элементы. Интерьер должен быть в спокойной luxury-палитре: кремовые стены, светлый натуральный камень, дерево, мягкие шторы, большой диван, дизайнерский свет, чистая архитектура и дорогая атмосфера. Используй мягкое дневное освещение, реалистичные тени, правильный масштаб и перспективу. Модуль должен выглядеть естественно встроенным в интерьер. Фотореализм, высокое качество, профессиональная интерьерная съёмка, без текста, логотипов и водяных знаков.",
+  },
+  {
+    id: "dark-luxury-interior",
+    group: "generation",
+    title: "Тёмный luxury-интерьер",
+    subtitle:
+      "Графит, чёрный мрамор, тёплая подсветка и дорогая вечерняя атмосфера.",
+    badge: "Dark luxury",
+    icon: <Building2 className="h-5 w-5" />,
+    prompt:
+      "Встрой загруженный мебельный модуль в тёмный премиальный интерьер высокого уровня. Сохрани модуль максимально точно: форма, цвет, материал, пропорции, фасады, ручки, ножки и декоративные элементы не должны измениться. Интерьер должен быть дорогим и атмосферным: графитовые стены, чёрный или тёмный мрамор, деревянные панели, мягкая тёплая LED-подсветка, дизайнерская люстра, премиальные шторы, глубокие тени, дорогой диван и аккуратная композиция. Сделай реалистичный масштаб, перспективу, контакт с полом или стеной, естественные отражения и мягкий свет. Результат — фотореалистичная интерьерная съёмка премиального мебельного бренда, без текста и логотипов.",
+  },
+  {
+    id: "open-space-kitchen-living",
+    group: "generation",
+    title: "Кухня-гостиная open space",
+    subtitle:
+      "Современная гостиная с кухней на фоне, диваном, камнем, деревом и мягким светом.",
+    badge: "Open space",
+    icon: <Building2 className="h-5 w-5" />,
+    prompt:
+      "Используй загруженное фото мебельного модуля как главный объект и создай вокруг него премиальную кухню-гостиную open space. Сохрани модуль максимально точно: форма, цвет, материал, пропорции, фасады, ручки, ножки и детали не должны измениться. Интерьер должен быть современным и дорогим: светлая кухня на фоне, большой мягкий диван, натуральный камень, дерево, мраморная поверхность, мягкие шторы, скрытая подсветка, дизайнерские светильники, спокойная премиальная палитра. Сделай правильную перспективу, масштаб, реалистичные тени, контакт с полом и естественное освещение. Фотореалистичная интерьерная съёмка высокого качества, без текста, логотипов и водяных знаков.",
+  },
+  {
+    id: "premium-tv-wall-scene",
+    group: "generation",
+    title: "Премиальная ТВ-зона",
+    subtitle:
+      "Каменная стена, панели, подсветка, диван и дорогая рекламная композиция.",
+    badge: "TV zone",
+    icon: <Sofa className="h-5 w-5" />,
+    prompt:
+      "Создай премиальную ТВ-зону или рекламную интерьерную сцену с загруженным мебельным модулем. Модуль должен быть главным объектом и должен остаться максимально точным: форма, цвет, материал, пропорции, фасады, ручки, ножки и ключевые детали без изменений. Интерьер: мраморная или каменная акцентная стена, деревянные рейки или панели, мягкая скрытая подсветка, большой диван, журнальный столик, дизайнерская люстра, премиальные шторы, дорогие материалы и спокойная luxury-палитра. Сделай реалистичный масштаб, перспективу, тени, отражения и контакт с полом/стеной. Результат должен выглядеть как профессиональная рекламная интерьерная съёмка для сайта мебельного бренда, без текста, логотипов и водяных знаков.",
+  },
+  {
     id: "luxury-showroom",
+    group: "generation",
     title: "Модуль в luxury-шоуруме",
     subtitle: "Подача как в дорогом мебельном салоне или бутике.",
     badge: "Showroom",
@@ -68,6 +129,7 @@ const PROMPTS: PromptCard[] = [
   },
   {
     id: "module-reference-interior",
+    group: "generation",
     title: "Модуль + интерьер-референс",
     subtitle:
       "Для случая, когда пользователь загружает 2 фото: модуль и интерьер-пример.",
@@ -78,6 +140,7 @@ const PROMPTS: PromptCard[] = [
   },
   {
     id: "premium-product",
+    group: "generation",
     title: "Премиальная карточка товара",
     subtitle:
       "Для мебели, декора, шкафов, кроватей, тумб и интерьерных предметов.",
@@ -88,6 +151,7 @@ const PROMPTS: PromptCard[] = [
   },
   {
     id: "premium-interior",
+    group: "generation",
     title: "Премиальный интерьер",
     subtitle: "Сделать фото более дорогим, уютным и дизайнерским.",
     badge: "Интерьер",
@@ -97,6 +161,7 @@ const PROMPTS: PromptCard[] = [
   },
   {
     id: "background-replace",
+    group: "generation",
     title: "Заменить фон",
     subtitle: "Для фото товара, чтобы получить чистую дорогую подачу.",
     badge: "Фон",
@@ -106,6 +171,7 @@ const PROMPTS: PromptCard[] = [
   },
   {
     id: "instagram-cover",
+    group: "generation",
     title: "Обложка для Instagram",
     subtitle: "Яркая рекламная картинка для Reels, поста или сторис.",
     badge: "SMM",
@@ -115,6 +181,7 @@ const PROMPTS: PromptCard[] = [
   },
   {
     id: "luxury-ad",
+    group: "generation",
     title: "Рекламный баннер",
     subtitle: "Для сайта, акции, распродажи или презентации коллекции.",
     badge: "Реклама",
@@ -124,6 +191,7 @@ const PROMPTS: PromptCard[] = [
   },
   {
     id: "quality-upscale",
+    group: "generation",
     title: "Улучшить качество",
     subtitle: "Сделать фото чище, четче, светлее и профессиональнее.",
     badge: "Качество",
@@ -131,12 +199,89 @@ const PROMPTS: PromptCard[] = [
     prompt:
       "Улучши качество загруженного изображения. Сделай фото более четким, чистым, светлым и профессиональным. Убери шум, грязные оттенки, лишнюю желтизну и мутность. Сохрани реальные цвета, форму объектов и детали. Результат должен выглядеть как качественная фотография для сайта и рекламы.",
   },
+
+  {
+    id: "edit-luxury-upgrade-short",
+    group: "edit",
+    title: "Сделай интерьер дороже",
+    subtitle: "Короткая правка для усиления luxury-эффекта интерьера.",
+    badge: "Правка",
+    icon: <Sparkles className="h-5 w-5" />,
+    prompt:
+      "Сделай интерьер дороже: больше мягкой подсветки, натурального камня и дизайнерского света.",
+  },
+  {
+    id: "edit-replace-black-marble",
+    group: "edit",
+    title: "Заменить чёрный мрамор",
+    subtitle: "Отдельная правка для замены тёмного мрамора на светлый.",
+    badge: "Материалы",
+    icon: <Brush className="h-5 w-5" />,
+    prompt: "Замени чёрный мрамор на светлый белый мрамор с серыми прожилками.",
+  },
+  {
+    id: "edit-warmer-evening-light-short",
+    group: "edit",
+    title: "Сделай свет теплее",
+    subtitle: "Короткая правка для более тёплой и вечерней атмосферы.",
+    badge: "Свет",
+    icon: <Sparkles className="h-5 w-5" />,
+    prompt: "Сделай свет теплее и интерьер более вечерним, мебель не трогай.",
+  },
+  {
+    id: "edit-burgundy-walls-short",
+    group: "edit",
+    title: "Сделай стены бордовыми",
+    subtitle: "Быстрая правка цвета стен без изменения мебели.",
+    badge: "Цвет стен",
+    icon: <Brush className="h-5 w-5" />,
+    prompt: "Сделай стены бордовыми, мебель не меняй.",
+  },
+  {
+    id: "edit-burgundy-walls-detailed",
+    group: "edit",
+    title: "Бордовые стены — подробно",
+    subtitle:
+      "Подробный промпт, чтобы GPT менял только стены и сохранял мебель.",
+    badge: "Детально",
+    icon: <Building2 className="h-5 w-5" />,
+    prompt:
+      "Сохрани мебель и композицию. Измени только цвет стен на бордовый. Не меняй форму мебели, фасады, ручки, ножки, цвет и материал мебельного модуля. Сохрани реалистичные тени, свет, перспективу и премиальный интерьерный стиль.",
+  },
+  {
+    id: "edit-evening-light-detailed",
+    group: "edit",
+    title: "Тёплый вечерний свет — подробно",
+    subtitle:
+      "Подробный промпт для мягкого вечернего света и luxury-атмосферы.",
+    badge: "Освещение",
+    icon: <Sparkles className="h-5 w-5" />,
+    prompt:
+      "Сохрани мебель и композицию. Сделай освещение более тёплым, мягким и вечерним. Добавь ощущение премиального luxury-интерьера: скрытая LED-подсветка, мягкие тени, дорогая атмосфера. Мебель не меняй.",
+  },
+  {
+    id: "edit-premium-upgrade-detailed",
+    group: "edit",
+    title: "Сделай интерьер дороже — подробно",
+    subtitle:
+      "Подробный промпт для усиления премиальности без изменения товара.",
+    badge: "Luxury boost",
+    icon: <Wand2 className="h-5 w-5" />,
+    prompt:
+      "Сохрани мебельный модуль максимально точно. Сделай интерьер более дорогим и премиальным: натуральный камень, дерево, дизайнерский свет, мягкие шторы, тёплая подсветка, чистая композиция. Не добавляй текст и логотипы.",
+  },
 ];
+
+const GENERATION_PROMPTS = PROMPTS.filter(
+  (item) => item.group === "generation",
+);
+const EDIT_PROMPTS = PROMPTS.filter((item) => item.group === "edit");
 
 export default function AIStudioClient() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedHint, setCopiedHint] = useState<string | null>(null);
 
-  const featuredPrompt = useMemo(() => PROMPTS[0], []);
+  const featuredPrompt = useMemo(() => GENERATION_PROMPTS[0], []);
 
   async function copyPromptAndOpen(card: PromptCard) {
     try {
@@ -149,12 +294,7 @@ export default function AIStudioClient() {
         setCopiedId(null);
       }, 2500);
     } catch {
-      const encodedPrompt = encodeURIComponent(card.prompt);
-      window.open(
-        `${CUSTOM_GPT_URL}?prompt=${encodedPrompt}`,
-        "_blank",
-        "noopener,noreferrer",
-      );
+      window.open(CUSTOM_GPT_URL, "_blank", "noopener,noreferrer");
     }
   }
 
@@ -169,6 +309,88 @@ export default function AIStudioClient() {
     } catch {
       setCopiedId(null);
     }
+  }
+
+  async function copyHintOnly(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedHint(text);
+
+      setTimeout(() => {
+        setCopiedHint(null);
+      }, 2200);
+    } catch {
+      setCopiedHint(null);
+    }
+  }
+
+  function renderCards(cards: PromptCard[]) {
+    return (
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {cards.map((card) => {
+          const isCopied = copiedId === card.id;
+
+          return (
+            <article
+              key={card.id}
+              className="group rounded-[1.7rem] border border-white/10 bg-white/[0.055] p-5 transition hover:border-[#d6b37a]/35 hover:bg-white/[0.08]"
+            >
+              <div className="mb-5 flex items-start justify-between gap-4">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#d6b37a]/20 bg-[#d6b37a]/10 px-3 py-1.5 text-xs font-medium text-[#f4d39a]">
+                  {card.badge}
+                </div>
+
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-[#d6b37a] transition group-hover:bg-[#d6b37a]/15">
+                  {card.icon}
+                </div>
+              </div>
+
+              <h3 className="text-xl font-semibold tracking-[-0.02em]">
+                {card.title}
+              </h3>
+
+              <p className="mt-2 text-sm leading-6 text-white/58">
+                {card.subtitle}
+              </p>
+
+              <div className="mt-5 min-h-[178px] rounded-2xl border border-white/10 bg-black/18 p-4">
+                <p className="line-clamp-7 text-sm leading-6 text-white/62">
+                  {card.prompt}
+                </p>
+              </div>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
+                <button
+                  type="button"
+                  onClick={() => copyPromptAndOpen(card)}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#d6b37a] px-4 py-3 text-sm font-semibold text-[#1b1209] transition hover:bg-[#e6c98d]"
+                >
+                  {isCopied ? (
+                    <>
+                      <Check className="h-4 w-4" />
+                      Скопировано
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" />
+                      Скопировать и открыть
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => copyOnly(card)}
+                  className="inline-flex items-center justify-center rounded-2xl border border-white/12 bg-white/8 px-4 py-3 text-sm font-semibold text-white/75 transition hover:bg-white/12"
+                >
+                  Только копировать
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    );
   }
 
   return (
@@ -217,7 +439,8 @@ export default function AIStudioClient() {
                 Выберите сценарий, скопируйте профессиональный промпт и откройте
                 AI Studio. Далее загрузите фото модуля, шкафа, кровати или
                 интерьера и получите готовый визуал для сайта, Instagram,
-                рекламы или каталога.
+                рекламы или каталога. После генерации можно отдельно выбрать
+                правки: цвет стен, свет, мрамор, материалы и общую атмосферу.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -231,7 +454,7 @@ export default function AIStudioClient() {
                 </button>
 
                 <a
-                  href="#prompts"
+                  href="#generation-prompts"
                   className="inline-flex items-center justify-center rounded-full border border-white/15 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white/85 transition hover:border-white/30 hover:bg-white/15"
                 >
                   Смотреть сценарии
@@ -257,9 +480,10 @@ export default function AIStudioClient() {
 
                 <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4">
                   <ShieldCheck className="mb-3 h-5 w-5 text-[#d6b37a]" />
-                  <p className="text-sm font-semibold">Получите результат</p>
+                  <p className="text-sm font-semibold">Правьте результат</p>
                   <p className="mt-1 text-xs leading-5 text-white/55">
-                    Генерация открывается в AI Studio пользователя.
+                    Меняйте цвет стен, свет, мрамор и атмосферу отдельными
+                    промптами.
                   </p>
                 </div>
               </div>
@@ -309,7 +533,8 @@ export default function AIStudioClient() {
                   </button>
 
                   <p className="mt-4 text-center text-xs leading-5 text-white/45">
-                    После открытия AI Studio вставьте промпт и загрузите фото.
+                    После открытия AI Studio вставьте промпт, загрузите фото и
+                    отправьте сообщение.
                   </p>
                 </div>
               </div>
@@ -318,104 +543,108 @@ export default function AIStudioClient() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-10">
+        <div className="rounded-[2rem] border border-white/10 bg-white/[0.055] p-6 sm:p-8">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-sm uppercase tracking-[0.3em] text-[#d6b37a]">
+                Quick edit hints
+              </p>
+              <h2 className="mt-3 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
+                Подсказки для быстрых правок
+              </h2>
+            </div>
+
+            <p className="max-w-2xl text-sm leading-7 text-white/55">
+              Эти подсказки можно копировать отдельно после генерации, если
+              нужно быстро изменить цвет стен, свет, мрамор или сделать интерьер
+              дороже.
+            </p>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            {QUICK_EDIT_HINTS.map((hint) => {
+              const isCopied = copiedHint === hint;
+
+              return (
+                <button
+                  key={hint}
+                  type="button"
+                  onClick={() => copyHintOnly(hint)}
+                  className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/12 bg-black/20 px-4 py-3 text-left text-sm leading-6 text-white/78 transition hover:border-[#d6b37a]/35 hover:bg-white/10"
+                >
+                  {isCopied ? (
+                    <Check className="h-4 w-4 shrink-0 text-[#d6b37a]" />
+                  ) : (
+                    <Copy className="h-4 w-4 shrink-0 text-[#d6b37a]" />
+                  )}
+                  <span className="whitespace-normal">{hint}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       <section
-        id="prompts"
+        id="generation-prompts"
         className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10 lg:py-16"
       >
         <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-[#d6b37a]">
-              Workflows
+              Generation workflows
             </p>
             <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-              Готовые сценарии обработки
+              Сценарии генерации интерьеров и визуалов
             </h2>
           </div>
 
           <p className="max-w-xl text-sm leading-7 text-white/55">
-            Каждый сценарий содержит готовый промпт. Пользователь просто
-            выбирает задачу, копирует инструкцию и открывает AI Studio.
+            Сначала пользователь выбирает один из этих сценариев генерации,
+            копирует промпт, открывает AI Studio и создаёт базовый результат.
           </p>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {PROMPTS.map((card) => {
-            const isCopied = copiedId === card.id;
-
-            return (
-              <article
-                key={card.id}
-                className="group rounded-[1.7rem] border border-white/10 bg-white/[0.055] p-5 transition hover:border-[#d6b37a]/35 hover:bg-white/[0.08]"
-              >
-                <div className="mb-5 flex items-start justify-between gap-4">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#d6b37a]/20 bg-[#d6b37a]/10 px-3 py-1.5 text-xs font-medium text-[#f4d39a]">
-                    {card.badge}
-                  </div>
-
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-[#d6b37a] transition group-hover:bg-[#d6b37a]/15">
-                    {card.icon}
-                  </div>
-                </div>
-
-                <h3 className="text-xl font-semibold tracking-[-0.02em]">
-                  {card.title}
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-white/58">
-                  {card.subtitle}
-                </p>
-
-                <div className="mt-5 min-h-[154px] rounded-2xl border border-white/10 bg-black/18 p-4">
-                  <p className="line-clamp-6 text-sm leading-6 text-white/62">
-                    {card.prompt}
-                  </p>
-                </div>
-
-                <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
-                  <button
-                    type="button"
-                    onClick={() => copyPromptAndOpen(card)}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#d6b37a] px-4 py-3 text-sm font-semibold text-[#1b1209] transition hover:bg-[#e6c98d]"
-                  >
-                    {isCopied ? (
-                      <>
-                        <Check className="h-4 w-4" />
-                        Скопировано
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-4 w-4" />
-                        Скопировать и открыть
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => copyOnly(card)}
-                    className="inline-flex items-center justify-center rounded-2xl border border-white/12 bg-white/8 px-4 py-3 text-sm font-semibold text-white/75 transition hover:bg-white/12"
-                  >
-                    Только копировать
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        {renderCards(GENERATION_PROMPTS)}
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 lg:px-10">
+      <section
+        id="edit-prompts"
+        className="mx-auto max-w-7xl px-5 py-2 sm:px-8 lg:px-10 lg:py-6"
+      >
+        <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p className="text-sm uppercase tracking-[0.3em] text-[#d6b37a]">
+              Edit workflows
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+              Отдельные промпты для изменений и правок
+            </h2>
+          </div>
+
+          <p className="max-w-xl text-sm leading-7 text-white/55">
+            После генерации можно использовать эти отдельные промпты для правок:
+            стены, свет, мрамор, атмосфера, премиальность и общая подача.
+          </p>
+        </div>
+
+        {renderCards(EDIT_PROMPTS)}
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
         <div className="rounded-[2rem] border border-white/10 bg-white/[0.055] p-6 sm:p-8">
           <h2 className="text-2xl font-semibold tracking-[-0.03em]">
             Как пользоваться
           </h2>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-4">
+          <div className="mt-6 grid gap-4 md:grid-cols-5">
             {[
-              "Выберите сценарий обработки",
+              "Выберите сценарий генерации",
               "Нажмите «Скопировать и открыть»",
               "В AI Studio загрузите фото",
-              "Вставьте промпт и получите результат",
+              "Вставьте промпт и получите базовый результат",
+              "Для правок выберите отдельный промпт изменения и отправьте его в том же чате",
             ].map((text, index) => (
               <div
                 key={text}
@@ -430,6 +659,23 @@ export default function AIStudioClient() {
                 </p>
               </div>
             ))}
+          </div>
+
+          <div className="mt-6 rounded-2xl border border-[#d6b37a]/15 bg-[#d6b37a]/8 p-4 text-sm leading-7 text-white/70">
+            Пример логики для пользователя: сначала он выбирает{" "}
+            <span className="font-semibold text-white">
+              «Модуль в премиальном интерьере»
+            </span>
+            , генерирует базовую сцену, а потом отдельно копирует один из
+            промптов правки, например{" "}
+            <span className="font-semibold text-white">
+              «Сделай стены бордовыми»
+            </span>{" "}
+            или{" "}
+            <span className="font-semibold text-white">
+              «Сделай свет теплее»
+            </span>
+            .
           </div>
         </div>
       </section>
